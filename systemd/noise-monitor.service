@@ -1,0 +1,16 @@
+[Unit]
+Description=Microphone noise level collector
+Documentation=file:%h/Projects/noise-monitor/README.md
+After=pipewire.service pipewire-pulse.service
+Wants=pipewire.service
+
+[Service]
+Type=simple
+ExecStart=%h/.local/bin/noise daemon
+Environment=PYTHONUNBUFFERED=1
+Restart=always
+RestartSec=5
+Nice=10
+
+[Install]
+WantedBy=default.target

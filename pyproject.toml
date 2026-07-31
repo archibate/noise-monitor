@@ -1,0 +1,29 @@
+[project]
+name = "noise-monitor"
+version = "0.1.0"
+description = "Microphone noise level monitor with SQLite logging, TUI and CLI"
+requires-python = ">=3.12"
+dependencies = [
+    "numpy>=1.26",
+    "sounddevice>=0.4.6",
+    "textual>=0.80",
+    "rich>=13.7",
+]
+
+[project.scripts]
+noise = "noise_monitor.cli:main"
+
+[tool.ruff]
+line-length = 96
+
+[tool.ruff.lint]
+# Timestamps are stored as unix epoch and every label, bucket and day boundary
+# is deliberately built in naive local time — see the note in store.py.
+ignore = ["DTZ005", "DTZ006"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["noise_monitor"]
