@@ -25,6 +25,25 @@ def _gain_of(raw: int) -> float:
     return 60.0 * math.log10(raw / FULL_SCALE)
 
 
+def current_source() -> str:
+    """Which microphone PipeWire is handing out right now, '' if pactl fails.
+
+    Worth asking every second: the capture stream follows the default source, so
+    plugging a mic in swaps the microphone under us without any other signal.
+    """
+    try:
+        return subprocess.run(
+            ["pactl", "get-default-source"],
+            capture_output=True,
+            text=True,
+            timeout=PACTL_TIMEOUT,
+            check=True,
+            env={**os.environ, "LC_ALL": "C"},
+        ).stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        return ""
+
+
 class VolumeTracker:
     """Reads the source gain in dB, one `pactl` call (~7 ms) per poll."""
 

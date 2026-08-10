@@ -80,7 +80,8 @@ def _collect_forever(conn, gain: volume.VolumeTracker) -> None:
                     flush=True,
                 )
                 continue
-            level = db_a(samples, config.SAMPLE_RATE) - current_gain + config.DB_OFFSET
+            offset = config.db_offset(volume.current_source())
+            level = db_a(samples, config.SAMPLE_RATE) - current_gain + offset
             store.record(conn, int(time.time()), round(level, 2))
             seconds += 1
             if seconds % PRUNE_EVERY == 0:
