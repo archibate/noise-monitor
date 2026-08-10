@@ -54,6 +54,7 @@ def _collect_forever(conn, gain: volume.VolumeTracker) -> None:
         seconds = 0
         muted = False
         previous_gain = gain.poll()
+        source, offset = "", config.DB_OFFSET_UNKNOWN
         while True:
             block, overflowed = stream.read(config.SAMPLE_RATE)
             if overflowed:
@@ -80,7 +81,12 @@ def _collect_forever(conn, gain: volume.VolumeTracker) -> None:
                     flush=True,
                 )
                 continue
-            offset = config.db_offset(volume.current_source())
+            # An unreadable source keeps the offset we had; swapping it for a
+            # default would quietly shift every reading by tens of dB.
+            fresh = volume.current_source(config.PULSE_SOURCE)
+            if fresh and fresh != source:
+                source, offset = fresh, config.db_offset(fresh)
+                print(f"microphone {source}, offset {offset:+.1f} dB", flush=True)
             level = db_a(samples, config.SAMPLE_RATE) - current_gain + offset
             store.record(conn, int(time.time()), round(level, 2))
             seconds += 1

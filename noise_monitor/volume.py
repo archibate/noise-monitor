@@ -25,12 +25,15 @@ def _gain_of(raw: int) -> float:
     return 60.0 * math.log10(raw / FULL_SCALE)
 
 
-def current_source() -> str:
-    """Which microphone PipeWire is handing out right now, '' if pactl fails.
+def current_source(source: str = "@DEFAULT_SOURCE@") -> str:
+    """Name of the microphone behind `source`, '' if pactl fails.
 
-    Worth asking every second: the capture stream follows the default source, so
-    plugging a mic in swaps the microphone under us without any other signal.
+    Only the default needs asking, and it needs asking every second: the capture
+    stream follows it, so plugging a mic in swaps the microphone under us
+    without any other signal.
     """
+    if source != "@DEFAULT_SOURCE@":
+        return source
     try:
         return subprocess.run(
             ["pactl", "get-default-source"],
